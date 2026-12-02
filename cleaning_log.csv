@@ -1,0 +1,18 @@
+step,dimension,issue,action,rows_affected,rows_before,rows_after
+0,-,Raw extract loaded,none,0,612,612
+1,Consistency,txn_id has stray whitespace / mixed case,strip + upper-case,0,612,612
+1,Consistency,agent_id has stray whitespace / mixed case,strip + upper-case,0,612,612
+2,Consistency,txn_type has case/whitespace variants (5 distinct raw values),"trim, lower-case, map to Deposit/Withdrawal",384,612,612
+2,Validity,txn_type not recognisable as Deposit/Withdrawal,left missing (not guessed),0,612,612
+3,Validity,txn_date uses YYYY/MM/DD instead of ISO YYYY-MM-DD,replace '/' with '-' and parse to datetime,5,612,612
+3,Validity,txn_date cannot be parsed at all,"set to NaT (kept, reported)",0,612,612
+4,Completeness,amount is blank / NaN (includes the text 'N/A' when read with pandas defaults),converted to missing,22,612,612
+4,Validity,amount is non-numeric text that survives default NA parsing,coerced to missing,0,612,612
+4,Validity,amount is zero or negative,set to missing,0,612,612
+5,Uniqueness,duplicate txn_id rows (11 exact full-row duplicates; 1 more share a txn_id but differ in agent_id),"keep one row per txn_id (prefer registered agent, then non-missing amount)",12,612,600
+6,Completeness,amount missing or invalid after parsing and de-duplication,median of observed amounts for same txn_type; amount_imputed=True,20,600,600
+7,Accuracy,"amount outside IQR fences [-1,928, 6,084] (Q1=1,077, Q3=3,080)",flagged in is_outlier; values retained,40,600,600
+8,Uniqueness,duplicate agent_id in register,kept first,0,20,20
+8,Validity,transactions referencing agents absent from the register (referential integrity),"left join; kept with county='Unknown', agent_known=False",7,600,600
+9,Timeliness,transactions dated in the future,reported only,0,600,600
+9,Timeliness,transactions dated before the agent was onboarded,reported only,0,600,600

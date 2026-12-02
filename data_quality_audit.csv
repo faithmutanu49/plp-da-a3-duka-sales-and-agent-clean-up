@@ -1,0 +1,13 @@
+issue,dimension,column,rows_affected,pct_of_raw_rows
+Rows that are exact copies of an earlier row,Uniqueness,all columns,11,1.8
+Same txn_id appears again with a different agent_id (copy edited after duplication),Uniqueness,"txn_id, agent_id",1,0.2
+txn_type label is not exactly 'Deposit' / 'Withdrawal' (case variants),Consistency,txn_type,384,62.7
+txn_type carries leading/trailing whitespace (e.g. 'DEPOSIT '),Consistency,txn_type,111,18.1
+amount is blank in the file,Completeness,amount,15,2.5
+amount is the text 'N/A' (pandas converts it to NaN on read),Validity,amount,7,1.1
+"txn_date is stored as text, not a datetime",Validity,txn_date,612,100.0
+txn_date uses YYYY/MM/DD instead of YYYY-MM-DD,Validity,txn_date,5,0.8
+agent_id not found in the agent register (AG099),Validity,agent_id,8,1.3
+"amount is exactly 250,000 (identical extreme value)",Accuracy,amount,5,0.8
+"amount outside the IQR fences (includes the 250,000 rows)",Accuracy,amount,40,6.5
+txn_date in the future or before the agent's onboarding date,Timeliness,txn_date,0,0.0
